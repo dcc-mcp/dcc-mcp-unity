@@ -26,7 +26,7 @@ from .__version__ import __version__
 PACKAGE_NAME = "com.dcc-mcp.unity"
 MIN_UNITY_VERSION = (2018, 4, 25)
 MIN_UNITY_RELEASE = ("f", 1)
-MIN_CORE_VERSION = "0.19.90"
+MIN_CORE_VERSION = "0.22.2"
 SCHEMA_VERSION = "1"
 RECEIPT_RELATIVE_PATH = Path(".dcc-mcp") / "receipts" / "unity.json"
 EXIT_OK, EXIT_PREFLIGHT, EXIT_ACQUIRE = 0, 10, 20
