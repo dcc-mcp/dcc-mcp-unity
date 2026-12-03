@@ -6,7 +6,7 @@ description: >-
   install, compile, build, and gameplay verification. Not for clearing logs or
   arbitrary Editor access.
 license: MIT
-compatibility: "Unity 2018.4.25f1+ (.NET 4.x); dcc-mcp-core 0.19.90+"
+compatibility: "Unity 2018.4.25f1+ (.NET 4.x); dcc-mcp-core 0.22.2+"
 allowed-tools: "python"
 metadata:
   dcc-mcp:

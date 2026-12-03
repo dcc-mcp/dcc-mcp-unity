@@ -6,7 +6,7 @@ description: >-
   them through Unity. Use for Asset Store packages, templates, and resource downloads.
   This skill does not download packages or verify account entitlement.
 license: MIT
-compatibility: "Python 3.9+; dcc-mcp-core 0.19.90+; Unity adapter for post-import checks"
+compatibility: "Python 3.9+; dcc-mcp-core 0.22.2+; Unity adapter for post-import checks"
 allowed-tools: "python"
 metadata:
   dcc-mcp:
