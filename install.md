@@ -30,7 +30,7 @@ Get-Content -Raw .\install-cli.ps1
 
 - Unity Editor 2018.4.25f1 or newer (including supported Tuanjie `2022.3.*t*` releases)
 - The .NET 4.x Equivalent scripting runtime when using Unity 2018.4
-- Python 3.9 or newer with `dcc-mcp-core>=0.19.90,<1.0.0`
+- Python 3.9 or newer with `dcc-mcp-core>=0.22.2,<1.0.0`
 - A Unity project containing `Assets/` and `ProjectSettings/ProjectVersion.txt`
 
 The installer supports Windows, macOS, and Linux. Use `--dcc-path` when Unity Hub is in a
