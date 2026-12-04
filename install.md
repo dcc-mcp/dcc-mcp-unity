@@ -4,6 +4,28 @@ This runbook is the contract for agent-driven installation on Windows, macOS, an
 The installer plans by default and uses stable exit codes: `0` success, `10` preflight,
 `20` acquire, `30` install, `40` verify, and `50` restart required.
 
+## Standard CLI
+
+Install and update the official `dccmcp` CLI first. It is the standard path for
+registering DCC-MCP adapters and checking their live status; `dcc-mcp-cli`
+remains a compatibility alias for existing automation.
+
+Linux and macOS:
+
+```bash
+curl -fL https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-cli/main/scripts/install-cli.sh -o install-cli.sh
+cat install-cli.sh
+sh ./install-cli.sh
+```
+
+Windows PowerShell:
+
+```powershell
+Invoke-WebRequest https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-cli/main/scripts/install-cli.ps1 -OutFile .\install-cli.ps1
+Get-Content -Raw .\install-cli.ps1
+& .\install-cli.ps1
+```
+
 ## Requirements
 
 - Unity Editor 2018.4.25f1 or newer (including supported Tuanjie `2022.3.*t*` releases)
@@ -24,20 +46,30 @@ at the same stability level as Unity final releases.
 
 ## Agent quick path
 
-Install the wheel through the pinned DCC-MCP catalog, plan the project change, then execute it:
+Check the CLI, register the adapter, then plan and execute the host-side project change:
 
 ```bash
-dcc-mcp-cli install --dcc-type unity --execute
+dccmcp doctor
+dccmcp install --dcc-type unity
 dcc-mcp-unity install --project /path/to/UnityProject --json --dry-run
 dcc-mcp-unity install --project /path/to/UnityProject --json --yes
 ```
+
+The `dccmcp install` command registers the adapter with the standard CLI; the
+host-specific `dcc-mcp-unity install` command stages the Unity Editor package
+in the selected project. Both are required for a discovered, usable adapter.
 
 The JSON schema contains `schema_version`, status and versions, selected host/interpreter,
 `steps[]`, executable `next_steps[]`, `receipt_path`, and the verify-to-usable verdict. A completed
 copy can return `50` until Unity has reloaded the package; execute the returned `next_steps[]` and
 run `verify` again.
 
-## Manual path
+## Host-side fallback
+
+Use this path only when the standard CLI is unavailable or the Unity project
+already owns its Python environment. It does not register the adapter with
+the standard CLI, so a later `dccmcp install --dcc-type unity` is still needed
+for discovery:
 
 ```bash
 python -m pip install dcc-mcp-unity
@@ -55,8 +87,9 @@ The legacy command remains available during migration:
 dcc-mcp-unity-install /path/to/UnityProject
 ```
 
-Open or restart the project after installation. If `DCC_MCP_UNITY_SIDECAR_PATH` is not configured,
-start `dcc-mcp-unity` in a terminal.
+Open or restart the project after installation. Confirm registration with
+`dccmcp list`. If `DCC_MCP_UNITY_SIDECAR_PATH` is not configured, start
+`dcc-mcp-unity` in a terminal.
 
 ## Verify
 
@@ -68,6 +101,7 @@ dcc-mcp-unity verify --project /path/to/UnityProject --json
 `verify` checks the installed files against the receipt, imports the adapter in the selected
 Python interpreter, and probes a registered Unity sidecar. Only a successful live probe produces
 `directly_usable: true`; copied files alone are not reported as usable.
+Use `dccmcp wait-ready --dcc-type unity` to wait for the registered adapter after Unity reloads.
 
 ## Upgrade
 
@@ -101,7 +135,7 @@ under the operating-system temporary directory; a dead-owner file is reclaimed o
 - **Exit `40`, artifact/import failure:** run `status --json`; use `upgrade --yes` to repair a
   partial or modified package, and ensure `--python` names the interpreter containing the adapter.
 - **Exit `40`, readiness failure:** open the project, wait for compilation, start the sidecar, and
-  inspect `dcc-mcp-cli list` before rerunning `verify`.
+  inspect `dccmcp list` before rerunning `verify`.
 - **Exit `50`, restart required:** close every Unity process using the project and repeat the exact
   command. The installer does not delete a loaded tree.
 - **Bridge connection failure:** keep `DCC_MCP_UNITY_BRIDGE_PORT` and
