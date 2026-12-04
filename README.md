@@ -31,8 +31,8 @@ Re-run the generator after changing the catalog.
 
 ## Install
 
-Install and update the official `dccmcp` CLI first. It is the standard path for
-registering DCC-MCP adapters and discovering their skills; `dcc-mcp-cli`
+Install and update the official `dccmcp` CLI first. It is the standard front door
+for installing DCC-MCP adapters and discovering their skills; `dcc-mcp-cli`
 remains a compatibility alias for existing automation.
 
 Linux and macOS:
@@ -69,11 +69,18 @@ dcc-mcp-unity
 dccmcp list
 ```
 
-Register the adapter with the standard CLI when discovery is needed:
+Install the adapter package with the standard CLI front door when discovery is
+needed. The first call only prints an auditable plan and changes nothing;
+`--execute` performs the install:
 
 ```bash
-dccmcp install --dcc-type unity
+dccmcp install --dcc-type unity --json
+dccmcp install --dcc-type unity --execute --json
 ```
+
+The Core executor leaves adapter registration deferred to the Unity sidecar,
+which registers the instance when the project reopens. Follow the
+`confirm-readiness` next step in the execution result before relying on discovery.
 
 See the [installation guide](https://github.com/dcc-mcp/dcc-mcp-unity/blob/main/install.md) for
 JSON output, verification, upgrade, uninstall, rollback, and troubleshooting details. The legacy
