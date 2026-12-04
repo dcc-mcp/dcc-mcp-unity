@@ -6,8 +6,8 @@ The installer plans by default and uses stable exit codes: `0` success, `10` pre
 
 ## Standard CLI
 
-Install and update the official `dccmcp` CLI first. It is the standard path for
-registering DCC-MCP adapters and checking their live status; `dcc-mcp-cli`
+Install and update the official `dccmcp` CLI first. It is the standard front door
+for installing DCC-MCP adapters and checking their live status; `dcc-mcp-cli`
 remains a compatibility alias for existing automation.
 
 Linux and macOS:
@@ -46,18 +46,25 @@ at the same stability level as Unity final releases.
 
 ## Agent quick path
 
-Check the CLI, register the adapter, then plan and execute the host-side project change:
+Check the CLI, install the adapter package with the standard front door, then
+plan and execute the host-side project change:
 
 ```bash
 dccmcp doctor
-dccmcp install --dcc-type unity
+dccmcp install --dcc-type unity --json
+dccmcp install --dcc-type unity --execute --json
 dcc-mcp-unity install --project /path/to/UnityProject --json --dry-run
 dcc-mcp-unity install --project /path/to/UnityProject --json --yes
 ```
 
-The `dccmcp install` command registers the adapter with the standard CLI; the
-host-specific `dcc-mcp-unity install` command stages the Unity Editor package
-in the selected project. Both are required for a discovered, usable adapter.
+The first `dccmcp install` call only prints an auditable plan and changes
+nothing; `--execute` installs the adapter package and emits an Install SOP
+result with stable exit codes and executable `next_steps[]`. The Core executor
+leaves registration deferred to the Unity sidecar, which registers the instance
+after the project reopens; follow the returned `confirm-readiness` step before
+relying on discovery. The host-specific `dcc-mcp-unity install` command stages
+the Unity Editor package in the selected project. Both the adapter package and
+the staged Editor package are required for a discovered, usable adapter.
 
 The JSON schema contains `schema_version`, status and versions, selected host/interpreter,
 `steps[]`, executable `next_steps[]`, `receipt_path`, and the verify-to-usable verdict. A completed
@@ -67,13 +74,18 @@ run `verify` again.
 ## Host-side fallback
 
 Use this path only when the standard CLI is unavailable or the Unity project
-already owns its Python environment. It does not register the adapter with
-the standard CLI, so a later `dccmcp install --dcc-type unity` is still needed
-for discovery:
+already owns its Python environment. It does not install the adapter package
+through the standard front door, so discovery through the CLI is not configured:
 
 ```bash
 python -m pip install dcc-mcp-unity
 dcc-mcp-unity install --project /path/to/UnityProject --yes
+```
+
+Once the CLI is available, install the adapter package for discovery:
+
+```bash
+dccmcp install --dcc-type unity --execute --json
 ```
 
 The package is staged and swapped into `Packages/com.dcc-mcp.unity`; an existing package is kept
