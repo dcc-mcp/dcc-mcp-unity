@@ -31,16 +31,48 @@ Re-run the generator after changing the catalog.
 
 ## Install
 
+Install and update the official `dccmcp` CLI first. It is the standard path for
+registering DCC-MCP adapters and discovering their skills; `dcc-mcp-cli`
+remains a compatibility alias for existing automation.
+
+Linux and macOS:
+
+```bash
+curl -fL https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-cli/main/scripts/install-cli.sh -o install-cli.sh
+cat install-cli.sh
+sh ./install-cli.sh
+```
+
+Windows PowerShell:
+
+```powershell
+Invoke-WebRequest https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-cli/main/scripts/install-cli.ps1 -OutFile .\install-cli.ps1
+Get-Content -Raw .\install-cli.ps1
+& .\install-cli.ps1
+```
+
+Then install the Python adapter and prepare the Unity project:
+
 ```bash
 pip install dcc-mcp-unity
+dccmcp doctor
 dcc-mcp-unity install --project /path/to/UnityProject --dry-run
 dcc-mcp-unity install --project /path/to/UnityProject --yes
 ```
 
+The host-specific `dcc-mcp-unity install` command stages the Editor package in
+`Packages/com.dcc-mcp.unity`; it is not a replacement for the standard CLI.
 Open or restart the Unity project so Package Manager compiles **DCC-MCP Unity**, then run:
 
 ```bash
 dcc-mcp-unity
+dccmcp list
+```
+
+Register the adapter with the standard CLI when discovery is needed:
+
+```bash
+dccmcp install --dcc-type unity
 ```
 
 See the [installation guide](https://github.com/dcc-mcp/dcc-mcp-unity/blob/main/install.md) for
@@ -57,7 +89,7 @@ lower it; queued Editor work expires first so timed-out mutations are not execut
 Transport connection does not imply that Unity's Editor update loop is responsive. The adapter
 probes that loop separately; when a native modal dialog blocks it, subsequent typed calls fail
 quickly with recovery guidance instead of waiting for the bridge timeout. Use
-`dcc-mcp-cli ui-control` for the same instance, or search `ui-control` and load Core's `app-ui`
+`dccmcp ui-control` for the same instance, or search `ui-control` and load Core's `app-ui`
 compatibility Skill from an MCP client. The recovery session must bind the exact Unity PID/HWND
 through `dcc-cua`, dismiss one modal action, and then verify a fresh readiness probe before retrying.
 
@@ -162,7 +194,7 @@ licenses are not included in the skill.
 Once its marketplace entry is published:
 
 ```bash
-dcc-mcp-cli marketplace install unity-asset-store --dcc unity
+dccmcp marketplace install unity-asset-store --dcc unity
 ```
 
 For source testing before publication, add the repository's `skills` directory to
