@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.16.1](https://github.com/dcc-mcp/dcc-mcp-unity/compare/v0.16.0...v0.16.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* require DCC-MCP Core 0.22.2 ([c51c4d1](https://github.com/dcc-mcp/dcc-mcp-unity/commit/c51c4d1efdc45c9f19135b34070e6ff7e019e655))
+
+
+### Documentation
+
+* make dccmcp CLI the standard install path ([2037458](https://github.com/dcc-mcp/dcc-mcp-unity/commit/20374583d2fd475ac26f8d57458f129832de8b80))
+* refresh the generated DCC-MCP host matrix pointer ([#85](https://github.com/dcc-mcp/dcc-mcp-unity/issues/85)) ([7e63a7e](https://github.com/dcc-mcp/dcc-mcp-unity/commit/7e63a7ee2a531f36d2a216b778e8553f439ffa15))
+* use --execute for the standard CLI install path ([9fae0c3](https://github.com/dcc-mcp/dcc-mcp-unity/commit/9fae0c32fc7db356a493c4c7b84dd380f6950526))
+
 ## [0.16.0](https://github.com/dcc-mcp/dcc-mcp-unity/compare/v0.15.0...v0.16.0) (2026-10-28)
 
 
