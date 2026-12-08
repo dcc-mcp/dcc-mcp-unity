@@ -141,11 +141,22 @@ def _resolve_project(value: Path | None) -> Path:
     return project
 
 
+def _venv_safe_python_path(value: str | Path) -> Path:
+    """Return an absolute interpreter path without following venv symlinks.
+
+    ``Path.resolve()`` follows the ``python`` symlink inside a virtual
+    environment (created by ``uv venv`` or a standard POSIX venv) to the base
+    interpreter and drops access to that venv's site-packages. Lexical
+    normalization with ``os.path.abspath`` keeps the path inside the venv.
+    """
+    return Path(os.path.normpath(os.path.abspath(os.path.expanduser(str(value)))))
+
+
 def _resolve_python(value: Path | None) -> Path:
     configured = value
     if configured is None and os.environ.get("DCC_MCP_INSTALL_PYTHON"):
         configured = Path(os.environ["DCC_MCP_INSTALL_PYTHON"])
-    resolved = (configured or Path(sys.executable)).expanduser().resolve()
+    resolved = _venv_safe_python_path(configured or Path(sys.executable))
     if not resolved.is_file():
         raise InstallFailure(EXIT_PREFLIGHT, "python", f"Python interpreter not found: {resolved}")
     return resolved
