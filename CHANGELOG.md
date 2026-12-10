@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.16.2](https://github.com/dcc-mcp/dcc-mcp-unity/compare/v0.16.1...v0.16.2) (2026-12-10)
+
+
+### Bug Fixes
+
+* **install:** preserve venv symlink path for --python interpreter ([2753b5d](https://github.com/dcc-mcp/dcc-mcp-unity/commit/2753b5d22796604383ac32843c4c78ed62139345))
+* **install:** preserve venv symlink path for --python interpreter ([de77184](https://github.com/dcc-mcp/dcc-mcp-unity/commit/de771849b0ac5b8751b6a6b212728104a4c98a50))
+
 ## [0.16.1](https://github.com/dcc-mcp/dcc-mcp-unity/compare/v0.16.0...v0.16.1) (2026-12-05)
 
 
