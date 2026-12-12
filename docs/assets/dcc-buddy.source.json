@@ -1,0 +1,31 @@
+{
+  "product": "DCC Buddy",
+  "host": "unity",
+  "source": "dcc-mcp/artwork",
+  "revision": "93d5f7b55ddb6877c1e3857d3e64252e6b17d667",
+  "version": "0.2.0-rc.1",
+  "manifest": "studio/adapters/manifest.json",
+  "manifestSha256": "29e3a18cd433cdf2c53e8a2fc39cbd134d61b2cbda1989c59490e35a804f4e74",
+  "assets": [
+    {
+      "path": "docs/assets/dcc-mcp-unity.svg",
+      "source": "studio/adapters/unity/lockup-light.svg",
+      "sha256": "857d162f811e00996d73588c55c9544222f727b20311470b4ab56382ccfa51e7"
+    },
+    {
+      "path": "docs/assets/dcc-buddy-unity-dark.svg",
+      "source": "studio/adapters/unity/lockup-dark.svg",
+      "sha256": "008ccc6a673f1e6686cf69ac08c41bd58b02d0b0184d57ab0a01f7235a16a5de"
+    },
+    {
+      "path": "docs/assets/dcc-buddy-unity-icon.svg",
+      "source": "studio/adapters/unity/icon-light.svg",
+      "sha256": "9e454879d86adf3052606f5403c2cfdfacec368fd34f7ee0a7af1dee61d2240e"
+    },
+    {
+      "path": "docs/assets/dcc-buddy-unity-icon-dark.svg",
+      "source": "studio/adapters/unity/icon-dark.svg",
+      "sha256": "70bbfb96fe2bd4b86bc51c938a67eb61f6ad2304bf8ffa377aad86474160db4e"
+    }
+  ]
+}

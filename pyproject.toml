@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "dcc-mcp-unity"
 version = "0.16.2"
-description = "Unity Editor adapter and typed game-authoring skills for DCC-MCP"
+description = "DCC Buddy for Unity Editor — Inspect and edit Unity scenes through MCP"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }

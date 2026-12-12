@@ -30,7 +30,7 @@ namespace DccMcp.Unity
             catch (Exception captureException)
             {
                 Debug.LogWarning(
-                    "DCC-MCP Unity could not persist its bootstrap diagnostic: "
+                    "DCC Buddy for Unity could not persist its bootstrap diagnostic: "
                     + captureException.Message);
             }
         }

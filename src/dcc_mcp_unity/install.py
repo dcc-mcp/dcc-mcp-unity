@@ -77,7 +77,7 @@ def _require_supported_unity_version(version: str) -> None:
     )
     if parsed < minimum:
         raise ValueError(
-            f"Unity {version} is unsupported; DCC-MCP Unity requires Unity 2018.4.25f1 or newer"
+            f"Unity {version} is unsupported. DCC Buddy requires Unity 2018.4.25f1 or newer"
         )
 
 
@@ -277,7 +277,7 @@ def _next_steps(project: Path, dcc_path: str | None) -> list[dict[str, Any]]:
         },
         {
             "id": "start-sidecar",
-            "description": "Start the DCC-MCP Unity sidecar if Unity does not launch it.",
+            "description": "Start the DCC Buddy sidecar if Unity does not launch it.",
             "command": ["dcc-mcp-unity"],
             "why": "The Editor bridge requires the Python sidecar on loopback.",
         },
@@ -543,7 +543,7 @@ def _execute_uninstall(report: dict[str, Any]) -> tuple[dict[str, Any], int]:
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Install and verify DCC-MCP Unity.")
+    parser = argparse.ArgumentParser(description="Install and verify DCC Buddy for Unity Editor.")
     subparsers = parser.add_subparsers(dest="verb", required=True)
     for verb in sorted(_VERBS):
         command = subparsers.add_parser(verb)
@@ -633,7 +633,7 @@ def _print_report(report: dict[str, Any], as_json: bool) -> None:
     if as_json:
         print(json.dumps(report, sort_keys=True, separators=(",", ":")))
         return
-    print(f"DCC-MCP Unity {report.get('verb')}: {report['status']}")
+    print(f"DCC Buddy for Unity Editor {report.get('verb')}: {report['status']}")
     if report.get("project_path"):
         print(f"Project: {report['project_path']}")
     if report.get("installation_state"):
@@ -660,7 +660,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     """Run the standard CLI, retaining the legacy installer argument shape."""
     resolved = list(sys.argv[1:] if argv is None else argv)
     if resolved and resolved[0] not in _VERBS:
-        legacy = argparse.ArgumentParser(description="Install DCC-MCP Unity into a Unity project.")
+        legacy = argparse.ArgumentParser(description="Install DCC Buddy in a Unity project")
         legacy.add_argument("project", type=Path)
         legacy.add_argument("--overwrite", action="store_true")
         options = legacy.parse_args(resolved)

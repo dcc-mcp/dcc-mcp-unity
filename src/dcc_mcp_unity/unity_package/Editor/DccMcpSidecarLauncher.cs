@@ -27,7 +27,7 @@ namespace DccMcp.Unity
                 path = Path.GetFullPath(path);
                 if (!File.Exists(path))
                 {
-                    UnityEngine.Debug.LogWarning("DCC-MCP Unity sidecar was not found: " + path);
+                    UnityEngine.Debug.LogWarning("DCC Buddy for Unity Editor sidecar was not found: " + path);
                     return;
                 }
 
@@ -35,7 +35,7 @@ namespace DccMcp.Unity
                 if (!string.IsNullOrEmpty(expected) && !string.Equals(
                         expected.Trim(), ComputeSha256(path), StringComparison.OrdinalIgnoreCase))
                 {
-                    UnityEngine.Debug.LogError("DCC-MCP Unity sidecar SHA-256 validation failed.");
+                    UnityEngine.Debug.LogError("DCC Buddy for Unity Editor sidecar SHA-256 validation failed.");
                     return;
                 }
 
@@ -54,12 +54,12 @@ namespace DccMcp.Unity
                     WorkingDirectory = Path.GetDirectoryName(path) ?? Environment.CurrentDirectory,
                 };
                 Process.Start(startInfo);
-                UnityEngine.Debug.Log("DCC-MCP Unity standalone sidecar started.");
+                UnityEngine.Debug.Log("DCC Buddy for Unity Editor standalone sidecar started.");
             }
             catch (Exception exception)
             {
                 DccMcpBootstrapErrors.Capture("sidecar-launch", exception);
-                UnityEngine.Debug.LogWarning("DCC-MCP Unity sidecar failed to start: " + exception.Message);
+                UnityEngine.Debug.LogWarning("DCC Buddy for Unity Editor sidecar failed to start: " + exception.Message);
             }
         }
 

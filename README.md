@@ -1,6 +1,11 @@
-# dcc-mcp-unity
+# DCC Buddy for Unity Editor
 
-![DCC-MCP Unity lockup](https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-unity/main/docs/assets/dcc-mcp-unity.svg)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dcc-mcp/artwork/93d5f7b55ddb6877c1e3857d3e64252e6b17d667/studio/adapters/unity/lockup-dark.svg">
+    <img src="https://raw.githubusercontent.com/dcc-mcp/artwork/93d5f7b55ddb6877c1e3857d3e64252e6b17d667/studio/adapters/unity/lockup-light.svg" alt="DCC Buddy for Unity Editor" width="600">
+  </picture>
+</p>
 
 Unity Editor adapter for the DCC Model Context Protocol ecosystem. It ships a UPM Editor package,
 a loopback WebSocket bridge, and typed project, scene, build, and diagnostic tools.
@@ -12,13 +17,13 @@ scripting runtime is required when using Unity 2018.4.
 
 <!-- dcc-mcp-coverage-pointer:start -->
 <!-- Generated from dcc-mcp-catalog.yml by scripts/generate_adapter_pointer.py in dcc-mcp/dcc-mcp-core. Do not edit by hand. -->
-## Part of the DCC-MCP host matrix
+## Part of the DCC Buddy host matrix
 
-**dcc-mcp-unity** — Unity Editor adapter and typed game-authoring skills for DCC-MCP.
+**dcc-mcp-unity** — Unity Editor adapter and typed game-authoring skills for DCC Buddy.
 
-It is one of **49 host adapters** in the DCC-MCP catalog. Every adapter speaks the same
-MCP protocol and builds on the same core runtime contract; each one exposes the tools
-its own host needs on top of that.
+It is one of **49 host adapters** in the DCC Buddy catalog. Every adapter speaks the
+same MCP protocol and builds on the same core runtime contract; each one exposes the
+tools its own host needs on top of that.
 
 - [All host adapters and install metadata](https://dcc-mcp.github.io/ecosystem)
 - [Host matrix on the core README](https://github.com/dcc-mcp/dcc-mcp-core#readme)
@@ -32,7 +37,7 @@ Re-run the generator after changing the catalog.
 ## Install
 
 Install and update the official `dccmcp` CLI first. It is the standard front door
-for installing DCC-MCP adapters and discovering their skills; `dcc-mcp-cli`
+for installing DCC Buddy adapters and discovering their skills; `dcc-mcp-cli`
 remains a compatibility alias for existing automation.
 
 Linux and macOS:
@@ -62,7 +67,7 @@ dcc-mcp-unity install --project /path/to/UnityProject --yes
 
 The host-specific `dcc-mcp-unity install` command stages the Editor package in
 `Packages/com.dcc-mcp.unity`; it is not a replacement for the standard CLI.
-Open or restart the Unity project so Package Manager compiles **DCC-MCP Unity**, then run:
+Open or restart the Unity project so Package Manager compiles **DCC Buddy for Unity Editor**, then run:
 
 ```bash
 dcc-mcp-unity
@@ -110,7 +115,7 @@ encoded content at 256 KiB, rejects JSON-unsafe control characters, requires com
 rejects reparse points, and replaces files atomically. The adapter exposes no delete, arbitrary path,
 shell, or code-evaluation tool.
 
-The per-asset lock is cooperative: it serializes DCC-MCP writers but cannot stop another same-user
+The per-asset lock is cooperative: it serializes DCC Buddy writers but cannot stop another same-user
 process from ignoring the lock or swapping a junction or symlink after path validation and before the
 operating system resolves a write. That same-user race is outside this in-process boundary. If an
 external replacement conflict is detected, the adapter performs no automatic rollback, preserves the
@@ -180,7 +185,7 @@ have explicit size or lifetime budgets.
 ## Tuanjie Engine
 
 团结引擎 (Tuanjie Engine) is Unity China's localized distribution of Unity, tailored for the
-Chinese market with additional platform support and AI capabilities. DCC-MCP Unity detects and
+Chinese market with additional platform support and AI capabilities. DCC Buddy for Unity Editor detects and
 works with both standard Unity Editor builds and Tuanjie Engine builds without separate
 deployment — no additional configuration is needed.
 

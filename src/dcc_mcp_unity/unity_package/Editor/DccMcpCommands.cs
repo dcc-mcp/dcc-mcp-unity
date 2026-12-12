@@ -126,7 +126,7 @@ namespace DccMcp.Unity
 
                 if (undoable)
                 {
-                    Undo.SetCurrentGroupName("DCC-MCP: " + method);
+                    Undo.SetCurrentGroupName("DCC Buddy: " + method);
                     Undo.FlushUndoRecordObjects();
                     Undo.CollapseUndoOperations(undoGroup);
                 }
@@ -371,14 +371,14 @@ namespace DccMcp.Unity
             var parentId = ReadOptionalObjectId(parameters, "parent_instance_id", "0");
             var parent = parentId == "0" ? null : ResolveGameObject(parentId);
             var gameObject = new GameObject(name);
-            Undo.RegisterCreatedObjectUndo(gameObject, "DCC-MCP: Create " + name);
+            Undo.RegisterCreatedObjectUndo(gameObject, "DCC Buddy: Create " + name);
 
             if (parent != null)
             {
                 Undo.SetTransformParent(
                     gameObject.transform,
                     parent.transform,
-                    "DCC-MCP: Parent " + name);
+                    "DCC Buddy: Parent " + name);
             }
 
             Selection.activeGameObject = gameObject;
@@ -459,7 +459,7 @@ namespace DccMcp.Unity
                     "At least one of position, rotation_euler, or scale is required.");
             }
 
-            Undo.RecordObject(gameObject.transform, "DCC-MCP: Set Transform");
+            Undo.RecordObject(gameObject.transform, "DCC Buddy: Set Transform");
             if (position.HasValue)
             {
                 gameObject.transform.position = position.Value;

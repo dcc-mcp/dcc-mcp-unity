@@ -57,7 +57,7 @@ namespace DccMcp.Unity
             catch (Exception exception)
             {
                 DccMcpBootstrapErrors.Capture("jobs", exception);
-                Debug.LogError("DCC-MCP Unity jobs bootstrap failed: " + exception.Message);
+                Debug.LogError("DCC Buddy for Unity jobs bootstrap failed: " + exception.Message);
             }
         }
 
@@ -206,7 +206,7 @@ namespace DccMcp.Unity
             }
             catch (Exception exception)
             {
-                Debug.LogError("DCC-MCP Unity job protocol failed: " + exception.Message);
+                Debug.LogError("DCC Buddy for Unity job protocol failed: " + exception.Message);
             }
             finally
             {
@@ -1531,7 +1531,7 @@ namespace DccMcp.Unity
             catch (Exception exception)
             {
                 Debug.LogWarning(
-                    "DCC-MCP Unity could not restore its Test Runner callback: "
+                    "DCC Buddy for Unity could not restore its Test Runner callback: "
                     + exception.Message);
             }
         }

@@ -1,4 +1,9 @@
-# Install DCC-MCP Unity
+# Install DCC Buddy for Unity Editor
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dcc-buddy-unity-icon-dark.svg">
+  <img align="right" src="docs/assets/dcc-buddy-unity-icon.svg" width="32" height="32" alt="">
+</picture>
 
 This runbook is the contract for agent-driven installation on Windows, macOS, and Linux.
 The installer plans by default and uses stable exit codes: `0` success, `10` preflight,
@@ -7,7 +12,7 @@ The installer plans by default and uses stable exit codes: `0` success, `10` pre
 ## Standard CLI
 
 Install and update the official `dccmcp` CLI first. It is the standard front door
-for installing DCC-MCP adapters and checking their live status; `dcc-mcp-cli`
+for installing DCC Buddy adapters and checking their live status; `dcc-mcp-cli`
 remains a compatibility alias for existing automation.
 
 Linux and macOS:

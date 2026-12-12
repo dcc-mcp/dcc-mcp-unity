@@ -118,7 +118,7 @@ namespace DccMcp.Unity
             catch (Exception exception)
             {
                 DccMcpBootstrapErrors.Capture("bridge", exception);
-                Debug.LogError("DCC-MCP Unity bridge bootstrap failed: " + exception.Message);
+                Debug.LogError("DCC Buddy for Unity Editor bridge bootstrap failed: " + exception.Message);
             }
         }
 
@@ -193,11 +193,11 @@ namespace DccMcp.Unity
                             .ConfigureAwait(false);
                         if (reconnectDelayMs > 1000)
                         {
-                            QueueLog("DCC-MCP Unity bridge reconnected.");
+                            QueueLog("DCC Buddy for Unity Editor bridge reconnected.");
                         }
                         else
                         {
-                            QueueLog("DCC-MCP Unity bridge connected.");
+                            QueueLog("DCC Buddy for Unity Editor bridge connected.");
                         }
                         reconnectDelayMs = 1000;
                         await SendAsync(socket, new JObject
@@ -222,7 +222,7 @@ namespace DccMcp.Unity
                         if (reconnectDelayMs == 1000)
                         {
                             QueueLog(
-                                "DCC-MCP Unity bridge disconnected; retrying in the background: "
+                                "DCC Buddy for Unity Editor bridge disconnected; retrying in the background: "
                                 + exception.Message,
                                 true);
                         }
@@ -436,7 +436,7 @@ namespace DccMcp.Unity
             }
             catch (Exception exception)
             {
-                QueueLog("DCC-MCP Unity response failed: " + exception.Message, true);
+                QueueLog("DCC Buddy for Unity Editor response failed: " + exception.Message, true);
             }
         }
 

@@ -351,15 +351,15 @@ def test_initialize_on_load_classes_capture_bootstrap_errors():
 
 def test_unity_menu_unifies_dcc_mcp_entry_points():
     menu = (PACKAGE / "Editor" / "DccMcpMenu.cs").read_text(encoding="utf-8")
-    assert 'MenuItem("DCC MCP/Copy Instance ID"' in menu
-    assert 'MenuItem("DCC MCP/Server Info"' in menu
-    assert 'MenuItem("DCC MCP/About DCC MCP"' in menu
+    assert 'MenuItem("DCC Buddy/Copy Instance ID"' in menu
+    assert 'MenuItem("DCC Buddy/Server Info"' in menu
+    assert 'MenuItem("DCC Buddy/About DCC Buddy"' in menu
     assert "GUIUtility.systemCopyBuffer" in menu
     assert "GetSessionInstanceId" in menu
     assert "EditorUtility.DisplayDialog" in menu
     assert "dcc-mcp-unity v" in menu
-    assert "DCC MCP — Server Info" in menu
-    assert "About DCC MCP" in menu or '"About DCC MCP"' in menu
+    assert "DCC Buddy — Server Info" in menu
+    assert "About DCC Buddy" in menu or '"About DCC Buddy"' in menu
     assert "Instance UUID" in menu
     assert "Bridge URL" in menu
 

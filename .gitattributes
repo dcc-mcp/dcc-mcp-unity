@@ -1,0 +1,5 @@
+# Keep the reviewed adapter SVG bytes stable across checkouts.
+/docs/assets/dcc-mcp-unity.svg text eol=lf
+/docs/assets/dcc-buddy-unity-dark.svg text eol=lf
+/docs/assets/dcc-buddy-unity-icon.svg text eol=lf
+/docs/assets/dcc-buddy-unity-icon-dark.svg text eol=lf

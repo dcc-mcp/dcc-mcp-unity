@@ -50,7 +50,7 @@ namespace DccMcp.Unity
             catch (Exception exception)
             {
                 DccMcpBootstrapErrors.Capture("console", exception);
-                Debug.LogError("DCC-MCP Unity console bootstrap failed: " + exception.Message);
+                Debug.LogError("DCC Buddy for Unity console bootstrap failed: " + exception.Message);
             }
         }
 
