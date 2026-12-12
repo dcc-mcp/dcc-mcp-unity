@@ -2,8 +2,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dcc-buddy-unity-dark.svg">
-    <img src="docs/assets/dcc-mcp-unity.svg" alt="DCC Buddy for Unity Editor" width="600">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dcc-mcp/artwork/93d5f7b55ddb6877c1e3857d3e64252e6b17d667/studio/adapters/unity/lockup-dark.svg">
+    <img src="https://raw.githubusercontent.com/dcc-mcp/artwork/93d5f7b55ddb6877c1e3857d3e64252e6b17d667/studio/adapters/unity/lockup-light.svg" alt="DCC Buddy for Unity Editor" width="600">
   </picture>
 </p>
 
