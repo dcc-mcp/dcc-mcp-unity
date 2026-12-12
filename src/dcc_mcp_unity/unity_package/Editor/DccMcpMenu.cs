@@ -10,15 +10,15 @@ namespace DccMcp.Unity
         private const string ProjectUrl = "https://github.com/dcc-mcp/dcc-mcp-unity";
         private const string DefaultBridgeUrl = "ws://127.0.0.1:3852";
 
-        [MenuItem("DCC MCP/Copy Instance ID", false, 0)]
+        [MenuItem("DCC Buddy/Copy Instance ID", false, 0)]
         private static void CopyInstanceId()
         {
             var instanceId = DccMcpBridge.GetSessionInstanceId();
             GUIUtility.systemCopyBuffer = instanceId;
-            Debug.Log("DCC MCP: Instance ID copied to clipboard: " + instanceId);
+            Debug.Log("DCC Buddy: Instance ID copied to clipboard: " + instanceId);
         }
 
-        [MenuItem("DCC MCP/Server Info", false, 1)]
+        [MenuItem("DCC Buddy/Server Info", false, 1)]
         private static void ShowServerInfo()
         {
             var instanceId = DccMcpBridge.GetSessionInstanceId();
@@ -38,10 +38,10 @@ namespace DccMcp.Unity
                 "Adapter: dcc-mcp-unity " + AdapterVersion,
             });
 
-            EditorUtility.DisplayDialog("DCC MCP — Server Info", info, "OK");
+            EditorUtility.DisplayDialog("DCC Buddy — Server Info", info, "OK");
         }
 
-        [MenuItem("DCC MCP/About DCC MCP", false, 12)]
+        [MenuItem("DCC Buddy/About DCC Buddy", false, 12)]
         private static void ShowAbout()
         {
             var about = string.Join("\n", new[]
@@ -49,11 +49,11 @@ namespace DccMcp.Unity
                 "dcc-mcp-unity v" + AdapterVersion,
                 "Unity " + Application.unityVersion,
                 "",
-                "DCC MCP — AI-driven DCC automation.",
+                "DCC Buddy — AI-driven DCC automation.",
                 ProjectUrl,
             });
 
-            EditorUtility.DisplayDialog("About DCC MCP", about, "OK");
+            EditorUtility.DisplayDialog("About DCC Buddy", about, "OK");
         }
     }
 }

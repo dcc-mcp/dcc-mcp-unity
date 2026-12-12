@@ -1,4 +1,14 @@
-# Brand asset sources
+# Adapter artwork
+
+The README uses the DCC Buddy companion signature, a plain software name
+and an original workflow illustration. The SVGs have local outlines and
+no embedded vendor logo or raster image. See [source paths and SHA-256
+digests](dcc-buddy.source.json).
+
+## Historical composition
+
+The retained PNG files document the previous artwork. The notes below
+describe that earlier composition and its former SVG wrapper.
 
 - Shared DCC-MCP master: approved DCC-MCP brand master.
 - Unity identity: exact approved Unity cube asset, checked against the

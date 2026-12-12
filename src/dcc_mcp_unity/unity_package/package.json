@@ -1,7 +1,7 @@
 {
   "name": "com.dcc-mcp.unity",
   "version": "0.16.2",
-  "displayName": "DCC-MCP Unity",
+  "displayName": "DCC Buddy for Unity Editor",
   "description": "Typed Unity Editor bridge for the DCC Model Context Protocol ecosystem.",
   "unity": "2018.4",
   "unityRelease": "25f1",
