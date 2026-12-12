@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.17.0](https://github.com/dcc-mcp/dcc-mcp-unity/compare/v0.16.2...v0.17.0) (2026-12-12)
+
+
+### Features
+
+* refresh DCC Buddy branding for Unity Editor ([d8a636a](https://github.com/dcc-mcp/dcc-mcp-unity/commit/d8a636a231cf21704ad380c625df2b57b83b95f3))
+* refresh DCC Buddy branding for Unity Editor ([8d6cd00](https://github.com/dcc-mcp/dcc-mcp-unity/commit/8d6cd00a9e2a0f426e9157be07d602764ef608e0))
+
+
+### Bug Fixes
+
+* align editor diagnostics and use immutable artwork links ([e063a37](https://github.com/dcc-mcp/dcc-mcp-unity/commit/e063a373521fdea015677ced1da2e00cda206abf))
+
 ## [0.16.2](https://github.com/dcc-mcp/dcc-mcp-unity/compare/v0.16.1...v0.16.2) (2026-12-10)
 
 
