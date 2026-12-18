@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.0](https://github.com/dcc-mcp/dcc-mcp-unity/compare/v0.17.0...v0.18.0) (2026-12-18)
+
+
+### Features
+
+* validate optional Windows native toolchains ([4069b05](https://github.com/dcc-mcp/dcc-mcp-unity/commit/4069b059ebaa2ac3aec6e9e8976a11af232da942))
+
 ## [0.17.0](https://github.com/dcc-mcp/dcc-mcp-unity/compare/v0.16.2...v0.17.0) (2026-12-12)
 
 
