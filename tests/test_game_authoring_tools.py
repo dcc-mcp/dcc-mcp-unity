@@ -589,3 +589,298 @@ def test_component_listing_accepts_unmodified_legacy_and_modern_ids():
     assert validator.is_valid({"instance_id": -123})
     assert validator.is_valid({"instance_id": "18446744073709551615"})
     assert not validator.is_valid({"instance_id": "name matching"})
+
+
+def test_prefab_tool_schemas_and_annotations():
+    manifest = yaml.safe_load((SKILLS / "unity-scene" / "tools.yaml").read_text(encoding="utf-8"))
+    tools = {tool["name"]: tool for tool in manifest["tools"]}
+    expected_names = {
+        "inspect_prefab_instance",
+        "save_prefab",
+        "apply_prefab_overrides",
+        "revert_prefab_overrides",
+    }
+    assert expected_names <= set(tools)
+
+    inspect_tool = tools["inspect_prefab_instance"]
+    assert inspect_tool["annotations"]["read_only_hint"] is True
+    assert inspect_tool["annotations"]["destructive_hint"] is False
+    assert inspect_tool["annotations"]["idempotent_hint"] is True
+    assert inspect_tool["annotations"]["deferred_hint"] is False
+    inspect_validator = Draft7Validator(inspect_tool["input_schema"])
+    assert inspect_validator.is_valid({"instance_id": -123})
+    assert inspect_validator.is_valid({"instance_id": "18446744073709551615", "max_overrides": 50})
+    assert not inspect_validator.is_valid({"instance_id": "by-name"})
+    assert not inspect_validator.is_valid({"instance_id": 1, "max_overrides": 0})
+    assert not inspect_validator.is_valid({"instance_id": 1, "max_overrides": 501})
+
+    save_tool = tools["save_prefab"]
+    assert save_tool["annotations"]["read_only_hint"] is False
+    assert save_tool["annotations"]["destructive_hint"] is True
+    save_validator = Draft7Validator(save_tool["input_schema"])
+    assert save_validator.is_valid(
+        {"instance_id": "42", "asset_path": "Assets/Prefabs/Hero.prefab"}
+    )
+    assert save_validator.is_valid(
+        {
+            "instance_id": 42,
+            "asset_path": "Assets/Hero.prefab",
+            "connect": False,
+            "overwrite": True,
+        }
+    )
+    for bad_path in (
+        "Assets/../Outside.prefab",
+        "Assets/./Hero.prefab",
+        r"Assets\Prefabs\Hero.prefab",
+        "Packages/com.example/Hero.prefab",
+        "Assets/Prefabs/Hero.unity",
+        "/abs/Hero.prefab",
+        "Hero.prefab",
+    ):
+        assert not save_validator.is_valid({"instance_id": "42", "asset_path": bad_path}), bad_path
+
+    apply_tool = tools["apply_prefab_overrides"]
+    assert apply_tool["annotations"]["read_only_hint"] is False
+    assert apply_tool["annotations"]["destructive_hint"] is True
+    apply_validator = Draft7Validator(apply_tool["input_schema"])
+    assert apply_validator.is_valid({"instance_id": "42", "expected_fingerprint": "a" * 64})
+    assert not apply_validator.is_valid({"instance_id": "42"})
+    assert not apply_validator.is_valid({"instance_id": "42", "expected_fingerprint": "A" * 64})
+    assert not apply_validator.is_valid({"instance_id": "42", "expected_fingerprint": "abc"})
+
+    revert_tool = tools["revert_prefab_overrides"]
+    assert revert_tool["annotations"]["read_only_hint"] is False
+    assert revert_tool["annotations"]["destructive_hint"] is True
+    revert_validator = Draft7Validator(revert_tool["input_schema"])
+    assert revert_validator.is_valid({"instance_id": "42"})
+    assert not revert_validator.is_valid({"instance_id": "not-an-id"})
+
+    for name in expected_names:
+        out_validator = Draft7Validator(tools[name]["output_schema"])
+        out_validator.validate(skill_error("failed", "bridge error"))
+        assert not out_validator.is_valid(
+            {
+                "success": True,
+                "message": "ok",
+                "prompt": None,
+                "error": None,
+                "context": {},
+            }
+        )
+
+
+def test_prefab_wrappers_reject_invalid_inputs_before_transport(monkeypatch):
+    calls = []
+
+    save_mod = _load_script("unity-scene", "save_prefab")
+    monkeypatch.setattr(save_mod, "call_host", lambda *args: calls.append(args))
+    for bad_path in (
+        "Assets/../Escape.prefab",
+        "Assets/./Hero.prefab",
+        r"Assets\Hero.prefab",
+        "Packages/foo/Hero.prefab",
+        "Assets/Hero.unity",
+        "C:/tmp/Hero.prefab",
+    ):
+        result = save_mod.main(instance_id="42", asset_path=bad_path)
+        assert result["success"] is False, bad_path
+    assert calls == []
+
+    apply_mod = _load_script("unity-scene", "apply_prefab_overrides")
+    monkeypatch.setattr(apply_mod, "call_host", lambda *args: calls.append(args))
+    for bad_fp in ("", "short", "A" * 64, "g" * 64):
+        result = apply_mod.main(instance_id="42", expected_fingerprint=bad_fp)
+        assert result["success"] is False, bad_fp
+    assert calls == []
+
+    inspect_mod = _load_script("unity-scene", "inspect_prefab_instance")
+    monkeypatch.setattr(inspect_mod, "call_host", lambda *args: calls.append(args))
+    assert inspect_mod.main(instance_id=True)["success"] is False
+    assert inspect_mod.main(instance_id="42", max_overrides=0)["success"] is False
+    assert inspect_mod.main(instance_id="42", max_overrides=501)["success"] is False
+    assert calls == []
+
+    revert_mod = _load_script("unity-scene", "revert_prefab_overrides")
+    monkeypatch.setattr(revert_mod, "call_host", lambda *args: calls.append(args))
+    assert revert_mod.main(instance_id=None)["success"] is False
+    assert calls == []
+
+
+def test_prefab_wrappers_round_trip_with_mock_bridge(monkeypatch):
+    fp_before = "a" * 64
+    fp_after = "b" * 64
+
+    inspect_mod = _load_script("unity-scene", "inspect_prefab_instance")
+    inspect_calls = []
+    inspect_payload = {
+        "instance_id": "42",
+        "name": "Hero",
+        "is_prefab_instance": True,
+        "prefab_instance_status": "Connected",
+        "is_outermost_root": True,
+        "is_variant": False,
+        "outermost_root_instance_id": "42",
+        "prefab_asset_path": "Assets/Prefabs/Hero.prefab",
+        "prefab_asset_guid": "1" * 32,
+        "override_fingerprint": fp_before,
+        "total_overrides": 1,
+        "override_counts": {
+            "modified_properties": 1,
+            "added_components": 0,
+            "removed_components": 0,
+            "added_game_objects": 0,
+            "total": 1,
+        },
+        "modified_properties": [{"property_path": "m_SortingOrder", "value": "12"}],
+        "added_components": [],
+        "removed_components": [],
+        "added_game_objects": [],
+        "truncated": False,
+    }
+    monkeypatch.setattr(
+        inspect_mod,
+        "call_host",
+        lambda method, params: inspect_calls.append((method, params)) or inspect_payload,
+    )
+    inspected = inspect_mod.main(instance_id="42", max_overrides=50)
+    assert inspected["success"] is True
+    assert inspect_calls == [
+        ("prefabs.inspect_instance", {"instance_id": "42", "max_overrides": 50})
+    ]
+    manifest = yaml.safe_load((SKILLS / "unity-scene" / "tools.yaml").read_text(encoding="utf-8"))
+    tools = {tool["name"]: tool for tool in manifest["tools"]}
+    Draft7Validator(tools["inspect_prefab_instance"]["output_schema"]).validate(inspected)
+
+    save_mod = _load_script("unity-scene", "save_prefab")
+    save_calls = []
+    save_payload = {
+        "asset_path": "Assets/Prefabs/Hero.prefab",
+        "asset_guid": "1" * 32,
+        "connected": True,
+        "overwrote": False,
+        "instance_id": "42",
+        "name": "Hero",
+        "is_prefab_instance": True,
+        "prefab_instance_status": "Connected",
+        "is_outermost_root": True,
+    }
+    monkeypatch.setattr(
+        save_mod,
+        "call_host",
+        lambda method, params: save_calls.append((method, params)) or save_payload,
+    )
+    saved = save_mod.main(instance_id="42", asset_path="Assets/Prefabs/Hero.prefab")
+    assert saved["success"] is True
+    assert save_calls == [
+        (
+            "prefabs.save",
+            {
+                "instance_id": "42",
+                "asset_path": "Assets/Prefabs/Hero.prefab",
+                "connect": True,
+                "overwrite": False,
+            },
+        )
+    ]
+    Draft7Validator(tools["save_prefab"]["output_schema"]).validate(saved)
+
+    apply_mod = _load_script("unity-scene", "apply_prefab_overrides")
+    apply_calls = []
+    apply_payload = {
+        "applied": True,
+        "instance_id": "42",
+        "name": "Hero",
+        "prefab_asset_path": "Assets/Prefabs/Hero.prefab",
+        "prefab_asset_guid": "1" * 32,
+        "prefab_instance_status": "Connected",
+        "previous_fingerprint": fp_before,
+        "override_fingerprint": fp_after,
+        "applied_override_counts": inspect_payload["override_counts"],
+        "applied_total_overrides": 1,
+        "remaining_overrides": 0,
+        "remaining_override_counts": {
+            "modified_properties": 0,
+            "added_components": 0,
+            "removed_components": 0,
+            "added_game_objects": 0,
+            "total": 0,
+        },
+        "has_remaining_overrides": False,
+    }
+    monkeypatch.setattr(
+        apply_mod,
+        "call_host",
+        lambda method, params: apply_calls.append((method, params)) or apply_payload,
+    )
+    applied = apply_mod.main(instance_id="42", expected_fingerprint=fp_before)
+    assert applied["success"] is True
+    assert apply_calls == [
+        (
+            "prefabs.apply_overrides",
+            {"instance_id": "42", "expected_fingerprint": fp_before},
+        )
+    ]
+    Draft7Validator(tools["apply_prefab_overrides"]["output_schema"]).validate(applied)
+
+    revert_mod = _load_script("unity-scene", "revert_prefab_overrides")
+    revert_calls = []
+    revert_payload = {
+        "reverted": True,
+        "instance_id": "42",
+        "name": "Hero",
+        "prefab_asset_path": "Assets/Prefabs/Hero.prefab",
+        "prefab_asset_guid": "1" * 32,
+        "prefab_instance_status": "Connected",
+        "previous_fingerprint": fp_before,
+        "override_fingerprint": fp_after,
+        "reverted_override_counts": inspect_payload["override_counts"],
+        "reverted_total_overrides": 1,
+        "remaining_overrides": 0,
+        "remaining_override_counts": {
+            "modified_properties": 0,
+            "added_components": 0,
+            "removed_components": 0,
+            "added_game_objects": 0,
+            "total": 0,
+        },
+        "has_remaining_overrides": False,
+    }
+    monkeypatch.setattr(
+        revert_mod,
+        "call_host",
+        lambda method, params: revert_calls.append((method, params)) or revert_payload,
+    )
+    reverted = revert_mod.main(instance_id="42")
+    assert reverted["success"] is True
+    assert revert_calls == [("prefabs.revert_overrides", {"instance_id": "42"})]
+    Draft7Validator(tools["revert_prefab_overrides"]["output_schema"]).validate(reverted)
+
+
+def test_prefab_host_implementation_compatibility_and_guards():
+    editor = ROOT / "src" / "dcc_mcp_unity" / "unity_package" / "Editor"
+    prefabs = (editor / "DccMcpPrefabs.cs").read_text(encoding="utf-8")
+    commands = (editor / "DccMcpCommands.cs").read_text(encoding="utf-8")
+
+    for method in (
+        "prefabs.inspect_instance",
+        "prefabs.save",
+        "prefabs.apply_overrides",
+        "prefabs.revert_overrides",
+    ):
+        assert f'case "{method}"' in commands
+
+    assert "DccMcpObjectIdentity.Resolve" in prefabs
+    assert "DccMcpObjectIdentity.GetId" in prefabs
+    assert "DccMcpJobs.EnsureProjectAssetPathSafe" in prefabs
+    assert "SaveAsPrefabAssetAndConnect" in prefabs
+    assert "SaveAsPrefabAsset(" in prefabs
+    assert "ApplyPrefabInstance" in prefabs
+    assert "RevertPrefabInstance" in prefabs
+    assert "GetPropertyModifications" in prefabs
+    assert "GetAddedComponents" in prefabs
+    assert "GetRemovedComponents" in prefabs
+    assert "GetAddedGameObjects" in prefabs
+    assert "GetRemovedGameObjects" not in prefabs
+    assert "using var" not in prefabs
+    assert "[InitializeOnLoad]" not in prefabs

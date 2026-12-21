@@ -46,6 +46,37 @@ external side effects; Undo cannot roll those back. Results include normalized
 readback and scene/prefab override state. No operation saves content. Review dirty
 scenes before the existing `save_scene`, which saves all open scenes.
 
+## Prefab authoring and override management
+
+Use `save_prefab` with a fresh scene `instance_id` and a project-relative
+`Assets/**/*.prefab` path (forward slashes only, no traversal) to save a
+GameObject hierarchy as a reusable prefab asset. Missing parent folders under
+`Assets/` are created safely. `connect` defaults to `true` (connects the scene
+object to the saved prefab with Unity Undo); set `connect=false` to save an
+unconnected copy. `overwrite` defaults to `false` and fails closed when an
+asset already exists. Note that Unity Undo cannot delete or roll back `.prefab`
+files written to disk.
+
+Use `inspect_prefab_instance` on an exact scene `instance_id` to read
+`is_prefab_instance`, `prefab_instance_status`, `is_outermost_root`,
+`is_variant`, source `prefab_asset_path`/`prefab_asset_guid`, bounded override
+lists (`modified_properties`, `added_components`, `removed_components`,
+`added_game_objects`, with `truncated` and full `override_counts`), and a
+SHA-256 `override_fingerprint` computed over the complete canonical override
+set.
+
+`apply_prefab_overrides` requires the outermost connected prefab instance root
+whose source asset lives under `Assets/` and the exact `expected_fingerprint`
+from `inspect_prefab_instance`; stale fingerprints fail closed.
+`revert_prefab_overrides` reverts overrides on an outermost connected prefab
+instance root through Unity Undo. Both return post-operation readback
+(`remaining_overrides`, `remaining_override_counts`, `has_remaining_overrides`,
+and the new `override_fingerprint`). Note that Unity intentionally retains root
+transform position/rotation/name modifications when applying a prefab instance,
+so `remaining_overrides` reports the actual post-apply override count instead
+of assuming zero. All prefab mutations are Edit-Mode only and are rejected while
+Unity is compiling, updating assets, or entering/in Play Mode.
+
 ## Reuse local assets
 
 Use `find_assets` within Assets or installed Packages, then `inspect_asset` for
