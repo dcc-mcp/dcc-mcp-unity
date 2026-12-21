@@ -730,12 +730,14 @@ def test_prefab_wrappers_round_trip_with_mock_bridge(monkeypatch):
             "added_components": 0,
             "removed_components": 0,
             "added_game_objects": 0,
+            "removed_game_objects": 0,
             "total": 1,
         },
         "modified_properties": [{"property_path": "m_SortingOrder", "value": "12"}],
         "added_components": [],
         "removed_components": [],
         "added_game_objects": [],
+        "removed_game_objects": [],
         "truncated": False,
     }
     monkeypatch.setattr(
@@ -881,6 +883,10 @@ def test_prefab_host_implementation_compatibility_and_guards():
     assert "GetAddedComponents" in prefabs
     assert "GetRemovedComponents" in prefabs
     assert "GetAddedGameObjects" in prefabs
-    assert "GetRemovedGameObjects" not in prefabs
+    assert "#if UNITY_2022_2_OR_NEWER" in prefabs
+    assert "GetRemovedGameObjects" in prefabs
+    assert "EditorJsonUtility.ToJson" in prefabs
+    assert "SerializeSubtree" in prefabs
+    assert "pass connect=false" not in prefabs
     assert "using var" not in prefabs
     assert "[InitializeOnLoad]" not in prefabs

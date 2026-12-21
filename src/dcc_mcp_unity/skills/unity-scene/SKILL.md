@@ -51,19 +51,21 @@ scenes before the existing `save_scene`, which saves all open scenes.
 Use `save_prefab` with a fresh scene `instance_id` and a project-relative
 `Assets/**/*.prefab` path (forward slashes only, no traversal) to save a
 GameObject hierarchy as a reusable prefab asset. Missing parent folders under
-`Assets/` are created safely. `connect` defaults to `true` (connects the scene
-object to the saved prefab with Unity Undo); set `connect=false` to save an
-unconnected copy. `overwrite` defaults to `false` and fails closed when an
-asset already exists. Note that Unity Undo cannot delete or roll back `.prefab`
-files written to disk.
+`Assets/` are created safely. Non-root children inside existing prefab
+instances are rejected regardless of `connect`. `connect` defaults to `true`
+(connects the scene object to the saved prefab with Unity Undo); set
+`connect=false` to save an unconnected copy. `overwrite` defaults to `false`
+and fails closed when an asset already exists. Note that Unity Undo cannot
+delete or roll back `.prefab` files written to disk.
 
 Use `inspect_prefab_instance` on an exact scene `instance_id` to read
 `is_prefab_instance`, `prefab_instance_status`, `is_outermost_root`,
 `is_variant`, source `prefab_asset_path`/`prefab_asset_guid`, bounded override
 lists (`modified_properties`, `added_components`, `removed_components`,
-`added_game_objects`, with `truncated` and full `override_counts`), and a
-SHA-256 `override_fingerprint` computed over the complete canonical override
-set.
+`added_game_objects`, and `removed_game_objects` on Unity 2022.2+, with
+`truncated` and full `override_counts`), and a SHA-256 `override_fingerprint`
+computed over the complete canonical override set including serialized added
+component values and added GameObject subtrees.
 
 `apply_prefab_overrides` requires the outermost connected prefab instance root
 whose source asset lives under `Assets/` and the exact `expected_fingerprint`

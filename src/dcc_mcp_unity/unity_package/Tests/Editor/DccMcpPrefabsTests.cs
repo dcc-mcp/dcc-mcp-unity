@@ -109,6 +109,26 @@ namespace DccMcp.Unity.Tests
             {
                 ["instance_id"] = DccMcpObjectIdentity.GetId(asset),
             }));
+
+            var child = new GameObject("Child");
+            child.transform.SetParent(go.transform, false);
+            var parentAsset = PrefabUtility.SaveAsPrefabAsset(go, Folder + "/WithChild.prefab");
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(parentAsset);
+            var instanceChildId = DccMcpObjectIdentity.GetId(instance.transform.GetChild(0).gameObject);
+            var missingFolder = Folder + "/ShouldNotExist";
+            Assert.Throws<InvalidOperationException>(() => DccMcpCommands.Execute("prefabs.save", new JObject
+            {
+                ["instance_id"] = instanceChildId,
+                ["asset_path"] = missingFolder + "/Child.prefab",
+                ["connect"] = true,
+            }));
+            Assert.Throws<InvalidOperationException>(() => DccMcpCommands.Execute("prefabs.save", new JObject
+            {
+                ["instance_id"] = instanceChildId,
+                ["asset_path"] = missingFolder + "/Child.prefab",
+                ["connect"] = false,
+            }));
+            Assert.IsFalse(AssetDatabase.IsValidFolder(missingFolder));
         }
 
         [Test]
@@ -154,6 +174,29 @@ namespace DccMcp.Unity.Tests
             var fingerprint = (string)inspected["override_fingerprint"];
             Assert.AreEqual(64, fingerprint.Length);
 
+            // Editing an added child transform or added component value must invalidate the fingerprint.
+            child.transform.localPosition = new Vector3(1f, 2f, 3f);
+            var afterChildMove = DccMcpCommands.Execute("prefabs.inspect_instance", new JObject
+            {
+                ["instance_id"] = instanceId,
+            });
+            Assert.AreNotEqual(fingerprint, (string)afterChildMove["override_fingerprint"]);
+
+            var addedCanvas = child.AddComponent<Canvas>();
+            addedCanvas.sortingOrder = 4;
+            var afterChildComponent = DccMcpCommands.Execute("prefabs.inspect_instance", new JObject
+            {
+                ["instance_id"] = instanceId,
+            });
+            addedCanvas.sortingOrder = 5;
+            var afterAddedValueChange = DccMcpCommands.Execute("prefabs.inspect_instance", new JObject
+            {
+                ["instance_id"] = instanceId,
+            });
+            Assert.AreNotEqual(
+                (string)afterChildComponent["override_fingerprint"],
+                (string)afterAddedValueChange["override_fingerprint"]);
+
             var childInspected = DccMcpCommands.Execute("prefabs.inspect_instance", new JObject
             {
                 ["instance_id"] = DccMcpObjectIdentity.GetId(child),
@@ -168,11 +211,11 @@ namespace DccMcp.Unity.Tests
             Assert.Throws<InvalidOperationException>(() => DccMcpCommands.Execute("prefabs.apply_overrides", new JObject
             {
                 ["instance_id"] = instanceId,
-                ["expected_fingerprint"] = new string('0', 64),
+                ["expected_fingerprint"] = fingerprint,
             }));
             Assert.AreEqual(1, asset.GetComponent<Canvas>().sortingOrder);
 
-            // Revert restores the instance back to source values.
+            // Revert restores the instance back to source values and supports Undo.
             var reverted = DccMcpCommands.Execute("prefabs.revert_overrides", new JObject
             {
                 ["instance_id"] = instanceId,
@@ -182,6 +225,14 @@ namespace DccMcp.Unity.Tests
             Assert.IsNull(instance.GetComponent<CanvasRenderer>());
             Assert.AreEqual(0, (int)reverted["remaining_override_counts"]["added_components"]);
             Assert.AreEqual(0, (int)reverted["remaining_override_counts"]["added_game_objects"]);
+
+            Undo.PerformUndo();
+            Assert.AreEqual(9, instance.GetComponent<Canvas>().sortingOrder);
+            DccMcpCommands.Execute("prefabs.revert_overrides", new JObject
+            {
+                ["instance_id"] = instanceId,
+            });
+            Assert.AreEqual(1, instance.GetComponent<Canvas>().sortingOrder);
 
             // Modify again and apply with matching fingerprint.
             instance.GetComponent<Canvas>().sortingOrder = 15;
@@ -201,6 +252,72 @@ namespace DccMcp.Unity.Tests
                 (int)applied["remaining_override_counts"]["total"],
                 (int)applied["remaining_overrides"]);
         }
+
+        [Test]
+        public void AddedComponentValueChangeInvalidatesFingerprint()
+        {
+            var source = new GameObject("AddedComponentTarget");
+            var path = Folder + "/AddedComponentTarget.prefab";
+            var asset = PrefabUtility.SaveAsPrefabAsset(source, path);
+            UnityEngine.Object.DestroyImmediate(source);
+
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(asset);
+            var instanceId = DccMcpObjectIdentity.GetId(instance);
+            var added = instance.AddComponent<Canvas>();
+            added.sortingOrder = 2;
+
+            var first = DccMcpCommands.Execute("prefabs.inspect_instance", new JObject
+            {
+                ["instance_id"] = instanceId,
+            });
+            added.sortingOrder = 7;
+            var second = DccMcpCommands.Execute("prefabs.inspect_instance", new JObject
+            {
+                ["instance_id"] = instanceId,
+            });
+
+            Assert.AreNotEqual(
+                (string)first["override_fingerprint"],
+                (string)second["override_fingerprint"]);
+            Assert.Throws<InvalidOperationException>(() => DccMcpCommands.Execute("prefabs.apply_overrides", new JObject
+            {
+                ["instance_id"] = instanceId,
+                ["expected_fingerprint"] = first["override_fingerprint"],
+            }));
+            Assert.IsNull(asset.GetComponent<Canvas>());
+        }
+
+#if UNITY_2022_2_OR_NEWER
+        [Test]
+        public void RemovedGameObjectIsReportedAndChangesFingerprint()
+        {
+            var source = new GameObject("RemovedChildTarget");
+            var sourceChild = new GameObject("Child");
+            sourceChild.transform.SetParent(source.transform, false);
+            var path = Folder + "/RemovedChildTarget.prefab";
+            var asset = PrefabUtility.SaveAsPrefabAsset(source, path);
+            UnityEngine.Object.DestroyImmediate(source);
+
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(asset);
+            var instanceId = DccMcpObjectIdentity.GetId(instance);
+            var before = DccMcpCommands.Execute("prefabs.inspect_instance", new JObject
+            {
+                ["instance_id"] = instanceId,
+            });
+
+            UnityEngine.Object.DestroyImmediate(instance.transform.GetChild(0).gameObject);
+            var after = DccMcpCommands.Execute("prefabs.inspect_instance", new JObject
+            {
+                ["instance_id"] = instanceId,
+            });
+
+            Assert.AreEqual(1, (int)after["override_counts"]["removed_game_objects"]);
+            Assert.AreEqual(1, ((JArray)after["removed_game_objects"]).Count);
+            Assert.AreNotEqual(
+                (string)before["override_fingerprint"],
+                (string)after["override_fingerprint"]);
+        }
+#endif
 
         [Test]
         public void InspectRespectsMaxOverridesTruncationWithoutLosingCounts()

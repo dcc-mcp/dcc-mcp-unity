@@ -41,12 +41,12 @@ namespace DccMcp.Unity
             var connect = ReadOptionalBool(args, "connect", true);
             var overwrite = ReadOptionalBool(args, "overwrite", false);
 
-            if (connect && PrefabUtility.IsPartOfPrefabInstance(go)
+            if (PrefabUtility.IsPartOfPrefabInstance(go)
                 && !PrefabUtility.IsOutermostPrefabInstanceRoot(go))
             {
                 throw new InvalidOperationException(
-                    "Cannot save and connect a non-root child of an existing Prefab instance; "
-                    + "pass connect=false or target the outermost Prefab instance root.");
+                    "Cannot save a non-root child of an existing Prefab instance as a Prefab asset; "
+                    + "target the outermost Prefab instance root.");
             }
 
             DccMcpJobs.EnsureProjectAssetPathSafe(assetPath);
@@ -262,6 +262,7 @@ namespace DccMcp.Unity
             var addedComponentEntries = new List<OverrideEntry>();
             var removedComponentEntries = new List<OverrideEntry>();
             var addedGameObjectEntries = new List<OverrideEntry>();
+            var removedGameObjectEntries = new List<OverrideEntry>();
 
             if (isPrefabInstance && queryRoot != null && status != PrefabInstanceStatus.NotAPrefab)
             {
@@ -269,12 +270,14 @@ namespace DccMcp.Unity
                 CollectAddedComponents(queryRoot, addedComponentEntries);
                 CollectRemovedComponents(queryRoot, removedComponentEntries);
                 CollectAddedGameObjects(queryRoot, addedGameObjectEntries);
+                CollectRemovedGameObjects(queryRoot, removedGameObjectEntries);
             }
 
             modifiedEntries.Sort(CompareOverrideEntries);
             addedComponentEntries.Sort(CompareOverrideEntries);
             removedComponentEntries.Sort(CompareOverrideEntries);
             addedGameObjectEntries.Sort(CompareOverrideEntries);
+            removedGameObjectEntries.Sort(CompareOverrideEntries);
 
             var instanceId = DccMcpObjectIdentity.GetId(go);
             var statusText = status.ToString();
@@ -286,7 +289,8 @@ namespace DccMcp.Unity
                 modifiedEntries,
                 addedComponentEntries,
                 removedComponentEntries,
-                addedGameObjectEntries);
+                addedGameObjectEntries,
+                removedGameObjectEntries);
 
             var budget = maxOverrides;
             var truncated = false;
@@ -294,11 +298,13 @@ namespace DccMcp.Unity
             var addedComponentItems = TakeBounded(addedComponentEntries, ref budget, ref truncated);
             var removedComponentItems = TakeBounded(removedComponentEntries, ref budget, ref truncated);
             var addedGameObjectItems = TakeBounded(addedGameObjectEntries, ref budget, ref truncated);
+            var removedGameObjectItems = TakeBounded(removedGameObjectEntries, ref budget, ref truncated);
 
             var totalCount = modifiedEntries.Count
                 + addedComponentEntries.Count
                 + removedComponentEntries.Count
-                + addedGameObjectEntries.Count;
+                + addedGameObjectEntries.Count
+                + removedGameObjectEntries.Count;
 
             return new JObject
             {
@@ -321,12 +327,14 @@ namespace DccMcp.Unity
                     ["added_components"] = addedComponentEntries.Count,
                     ["removed_components"] = removedComponentEntries.Count,
                     ["added_game_objects"] = addedGameObjectEntries.Count,
+                    ["removed_game_objects"] = removedGameObjectEntries.Count,
                     ["total"] = totalCount,
                 },
                 ["modified_properties"] = modifiedItems,
                 ["added_components"] = addedComponentItems,
                 ["removed_components"] = removedComponentItems,
                 ["added_game_objects"] = addedGameObjectItems,
+                ["removed_game_objects"] = removedGameObjectItems,
                 ["truncated"] = truncated,
             };
         }
@@ -407,12 +415,17 @@ namespace DccMcp.Unity
                 var ownerId = owner != null ? DccMcpObjectIdentity.GetId(owner) : string.Empty;
                 var ownerName = owner != null ? owner.name : string.Empty;
 
+                var serializedJson = component != null
+                    ? EditorJsonUtility.ToJson(component)
+                    : string.Empty;
+
                 var canonical = new JObject
                 {
                     ["component_id"] = componentId,
                     ["component_type"] = componentType,
                     ["game_object_id"] = ownerId,
                     ["game_object_name"] = ownerName,
+                    ["serialized"] = serializedJson,
                 }.ToString(Formatting.None);
 
                 var item = new JObject
@@ -492,11 +505,16 @@ namespace DccMcp.Unity
                     ? DccMcpObjectIdentity.GetId(parentTransform.gameObject)
                     : string.Empty;
 
+                var subtreeSnapshot = child != null
+                    ? SerializeSubtree(child)
+                    : new JObject();
+
                 var canonical = new JObject
                 {
                     ["instance_id"] = childId,
                     ["name"] = childName,
                     ["parent_instance_id"] = parentId,
+                    ["subtree"] = subtreeSnapshot,
                 }.ToString(Formatting.None);
 
                 var item = new JObject
@@ -510,6 +528,91 @@ namespace DccMcp.Unity
             }
         }
 
+        private static void CollectRemovedGameObjects(
+            GameObject root,
+            List<OverrideEntry> entries)
+        {
+#if UNITY_2022_2_OR_NEWER
+            var removed = PrefabUtility.GetRemovedGameObjects(root);
+            if (removed == null)
+            {
+                return;
+            }
+
+            for (var i = 0; i < removed.Count; i++)
+            {
+                var entry = removed[i];
+                var assetGo = entry == null ? null : entry.assetGameObject;
+                var parentInInstance = entry == null ? null : entry.parentOfRemovedGameObjectInInstance;
+                var assetGoId = assetGo != null ? DccMcpObjectIdentity.GetId(assetGo) : string.Empty;
+                var assetGoName = assetGo != null ? assetGo.name : string.Empty;
+                var parentId = parentInInstance != null
+                    ? DccMcpObjectIdentity.GetId(parentInInstance)
+                    : string.Empty;
+                var parentName = parentInInstance != null ? parentInInstance.name : string.Empty;
+
+                var canonical = new JObject
+                {
+                    ["asset_game_object_id"] = assetGoId,
+                    ["asset_game_object_name"] = assetGoName,
+                    ["parent_instance_id"] = parentId,
+                    ["parent_name"] = parentName,
+                }.ToString(Formatting.None);
+
+                var item = new JObject
+                {
+                    ["asset_game_object_id"] = string.IsNullOrEmpty(assetGoId) ? (JToken)JValue.CreateNull() : assetGoId,
+                    ["asset_game_object_name"] = assetGoName,
+                    ["parent_instance_id"] = string.IsNullOrEmpty(parentId) ? (JToken)JValue.CreateNull() : parentId,
+                    ["parent_name"] = parentName,
+                };
+
+                entries.Add(new OverrideEntry(parentId + "|" + assetGoName + "|" + assetGoId, canonical, item));
+            }
+#endif
+        }
+
+        private static JObject SerializeSubtree(GameObject root)
+        {
+            var components = new JArray();
+            var attached = root.GetComponents<Component>();
+            for (var i = 0; i < attached.Length; i++)
+            {
+                var component = attached[i];
+                if (component == null)
+                {
+                    components.Add(new JObject { ["missing_script"] = true });
+                    continue;
+                }
+                components.Add(new JObject
+                {
+                    ["component_id"] = DccMcpObjectIdentity.GetId(component),
+                    ["component_type"] = component.GetType().FullName,
+                    ["serialized"] = EditorJsonUtility.ToJson(component),
+                });
+            }
+
+            var children = new JArray();
+            var transform = root.transform;
+            for (var i = 0; i < transform.childCount; i++)
+            {
+                children.Add(SerializeSubtree(transform.GetChild(i).gameObject));
+            }
+
+            return new JObject
+            {
+                ["instance_id"] = DccMcpObjectIdentity.GetId(root),
+                ["name"] = root.name,
+                ["active_self"] = root.activeSelf,
+                ["tag"] = root.tag,
+                ["layer"] = root.layer,
+                ["sibling_index"] = transform.GetSiblingIndex(),
+                ["serialized"] = EditorJsonUtility.ToJson(root),
+                ["components"] = components,
+                ["children"] = children,
+            };
+        }
+
         private static string ComputeFingerprint(
             string instanceId,
             string assetPath,
@@ -518,7 +621,8 @@ namespace DccMcp.Unity
             List<OverrideEntry> modified,
             List<OverrideEntry> addedComponents,
             List<OverrideEntry> removedComponents,
-            List<OverrideEntry> addedGameObjects)
+            List<OverrideEntry> addedGameObjects,
+            List<OverrideEntry> removedGameObjects)
         {
             var builder = new StringBuilder();
             builder.Append(instanceId).Append('\n');
@@ -529,6 +633,7 @@ namespace DccMcp.Unity
             AppendCanonical(builder, "AC", addedComponents);
             AppendCanonical(builder, "RC", removedComponents);
             AppendCanonical(builder, "AG", addedGameObjects);
+            AppendCanonical(builder, "RG", removedGameObjects);
 
             using (var hash = SHA256.Create())
             {
