@@ -183,12 +183,18 @@ namespace DccMcp.Unity.Tests
             Assert.AreNotEqual(fingerprint, (string)afterChildMove["override_fingerprint"]);
 
             var addedCanvas = child.AddComponent<Canvas>();
-            addedCanvas.sortingOrder = 4;
+            Assert.IsNotNull(addedCanvas);
+            addedCanvas.overrideSorting = true;
+            var addedCanvasSo = new SerializedObject(addedCanvas);
+            addedCanvasSo.FindProperty("m_SortingOrder").intValue = 4;
+            addedCanvasSo.ApplyModifiedPropertiesWithoutUndo();
             var afterChildComponent = DccMcpCommands.Execute("prefabs.inspect_instance", new JObject
             {
                 ["instance_id"] = instanceId,
             });
-            addedCanvas.sortingOrder = 5;
+            addedCanvasSo.Update();
+            addedCanvasSo.FindProperty("m_SortingOrder").intValue = 5;
+            addedCanvasSo.ApplyModifiedPropertiesWithoutUndo();
             var afterAddedValueChange = DccMcpCommands.Execute("prefabs.inspect_instance", new JObject
             {
                 ["instance_id"] = instanceId,
@@ -256,7 +262,7 @@ namespace DccMcp.Unity.Tests
         [Test]
         public void AddedComponentValueChangeInvalidatesFingerprint()
         {
-            var source = new GameObject("AddedComponentTarget");
+            var source = new GameObject("AddedComponentTarget", typeof(RectTransform));
             var path = Folder + "/AddedComponentTarget.prefab";
             var asset = PrefabUtility.SaveAsPrefabAsset(source, path);
             UnityEngine.Object.DestroyImmediate(source);
@@ -264,6 +270,8 @@ namespace DccMcp.Unity.Tests
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(asset);
             var instanceId = DccMcpObjectIdentity.GetId(instance);
             var added = instance.AddComponent<Canvas>();
+            Assert.IsNotNull(added);
+            added.overrideSorting = true;
             added.sortingOrder = 2;
 
             var first = DccMcpCommands.Execute("prefabs.inspect_instance", new JObject
@@ -305,7 +313,7 @@ namespace DccMcp.Unity.Tests
                 ["instance_id"] = instanceId,
             });
 
-            UnityEngine.Object.DestroyImmediate(instance.transform.GetChild(0).gameObject);
+            Undo.DestroyObjectImmediate(instance.transform.GetChild(0).gameObject);
             var after = DccMcpCommands.Execute("prefabs.inspect_instance", new JObject
             {
                 ["instance_id"] = instanceId,
@@ -322,7 +330,7 @@ namespace DccMcp.Unity.Tests
         [Test]
         public void InspectRespectsMaxOverridesTruncationWithoutLosingCounts()
         {
-            var source = new GameObject("TruncateTarget");
+            var source = new GameObject("TruncateTarget", typeof(RectTransform));
             var path = Folder + "/TruncateTarget.prefab";
             var asset = PrefabUtility.SaveAsPrefabAsset(source, path);
             UnityEngine.Object.DestroyImmediate(source);
