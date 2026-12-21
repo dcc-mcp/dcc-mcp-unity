@@ -87,6 +87,10 @@ namespace DccMcp.Unity
                     case "components.add": result = DccMcpComponents.Add(parameters); break;
                     case "components.remove": result = DccMcpComponents.Remove(parameters); break;
                     case "components.set": result = DccMcpComponents.Set(parameters); break;
+                    case "prefabs.inspect_instance": result = DccMcpPrefabs.InspectInstance(parameters); break;
+                    case "prefabs.save": result = DccMcpPrefabs.Save(parameters); break;
+                    case "prefabs.apply_overrides": result = DccMcpPrefabs.ApplyOverrides(parameters); break;
+                    case "prefabs.revert_overrides": result = DccMcpPrefabs.RevertOverrides(parameters); break;
                     case "scene.inspect":
                         result = InspectScene(parameters);
                         break;
@@ -146,7 +150,9 @@ namespace DccMcp.Unity
         {
             return method == "scene.instantiate_prefab" || method == "scene.create_game_object"
                 || method == "scene.set_transform" || method == "scene.delete_game_object"
-                || method == "components.add" || method == "components.remove" || method == "components.set";
+                || method == "components.add" || method == "components.remove" || method == "components.set"
+                || method == "prefabs.save" || method == "prefabs.apply_overrides"
+                || method == "prefabs.revert_overrides";
         }
 
         private static void EnsureEditorReady(string method)
