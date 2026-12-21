@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.19.0](https://github.com/dcc-mcp/dcc-mcp-unity/compare/v0.18.0...v0.19.0) (2026-12-21)
+
+
+### Features
+
+* **unity-scene:** add typed Prefab authoring and override management tools ([2e81729](https://github.com/dcc-mcp/dcc-mcp-unity/commit/2e81729397e5b9c6be8bf7854ddeec5d50d6f999))
+* **unity-scene:** add typed Prefab authoring and override tools ([f65fa7d](https://github.com/dcc-mcp/dcc-mcp-unity/commit/f65fa7dd589a53103e71611e60835b226511d6cc))
+
+
+### Bug Fixes
+
+* **ci,prefabs:** update vx toolchain workflow and harden prefab guards ([e047ca8](https://github.com/dcc-mcp/dcc-mcp-unity/commit/e047ca82672b847d9f5b838eb6876818093014fe))
+
 ## [0.18.0](https://github.com/dcc-mcp/dcc-mcp-unity/compare/v0.17.0...v0.18.0) (2026-12-18)
 
 
