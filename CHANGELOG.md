@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.1](https://github.com/dcc-mcp/dcc-mcp-unity/compare/v0.19.0...v0.19.1) (2026-12-26)
+
+
+### Documentation
+
+* refresh the generated DCC Buddy host matrix pointer ([#98](https://github.com/dcc-mcp/dcc-mcp-unity/issues/98)) ([af61fac](https://github.com/dcc-mcp/dcc-mcp-unity/commit/af61facc7f709fec876f0607a39612ca664971a2))
+
 ## [0.19.0](https://github.com/dcc-mcp/dcc-mcp-unity/compare/v0.18.0...v0.19.0) (2026-12-21)
 
 
