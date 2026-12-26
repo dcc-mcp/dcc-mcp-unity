@@ -21,7 +21,7 @@ scripting runtime is required when using Unity 2018.4.
 
 **dcc-mcp-unity** — Unity Editor adapter and typed game-authoring skills for DCC Buddy.
 
-It is one of **49 host adapters** in the DCC Buddy catalog. Every adapter speaks the
+It is one of **51 host adapters** in the DCC Buddy catalog. Every adapter speaks the
 same MCP protocol and builds on the same core runtime contract; each one exposes the
 tools its own host needs on top of that.
 
